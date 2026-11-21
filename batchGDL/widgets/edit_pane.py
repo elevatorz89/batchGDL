@@ -222,13 +222,6 @@ class EditPane(Widget):
             self._set_list_error(f"A {kind} with that display name already exists.")
             return None
 
-        if entry is None:
-            if section == "subscription":
-                self._set_list_error("Archive filename is required.")
-            else:
-                self._set_list_error("Could not build list entry.")
-            return None
-
         self._set_list_error("")
         saved_name = save_job_entry(
             section=section,

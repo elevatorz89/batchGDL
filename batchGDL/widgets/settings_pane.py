@@ -41,7 +41,6 @@ class SettingsPane(Vertical):
                 yield ItemGrid(
                     Button("Update Gallery-DL", id="update-gdl-button"),
                     Button("Check for batchGDL update", id="check-updates-button"),
-                    Button("Refresh Config", id="update-refresh-config-button"),
                     classes="config-actions",
                     min_column_width=22,
                 )

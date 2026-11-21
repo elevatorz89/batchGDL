@@ -27,7 +27,7 @@ SUBSCRIPTION_FIELDS: tuple[tuple[str, str, str], ...] = (
     ("Display name", "display-name", "My Subscription"),
     ("List filename", "list-file", "Defaults to display name"),
     ("Destination folder", "dest-folder", "Defaults to list filename"),
-    ("Archive filename", "archive-file", "Required"),
+    ("Archive filename", "archive-file", "Defaults to display name"),
     ("Extra flags", "extra-flags", 'Optional, e.g. --write-metadata --filter "score > 10"'),
 )
 
@@ -68,15 +68,13 @@ def build_list_entry(values: dict[str, str]) -> list[str]:
     return with_optional_flags([list_file, dest_folder], values.get("extra-flags", ""))
 
 
-def build_subscription_entry(values: dict[str, str]) -> list[str] | None:
+def build_subscription_entry(values: dict[str, str]) -> list[str]:
     display_name = values["display-name"]
     list_file = slug_list_name(values.get("list-file", "") or display_name)
     dest_folder = slug_list_name(values.get("dest-folder", "") or list_file)
-    archive_file = values.get("archive-file", "")
-    if not archive_file:
-        return None
+    archive_file = slug_list_name(values.get("archive-file", "") or display_name)
     return with_optional_flags(
-        [dest_folder, list_file, slug_list_name(archive_file)],
+        [dest_folder, list_file, archive_file],
         values.get("extra-flags", ""),
     )
 
@@ -125,9 +123,17 @@ def save_job_entry(
                 create_if_missing=False,
             )
 
-    if original_name and original_name != display_name:
-        section_data.pop(original_name, None)
-    section_data[display_name] = entry
+    if original_name and original_name != display_name and original_name in section_data:
+        renamed = {
+            (display_name if name == original_name else name): value
+            for name, value in section_data.items()
+            if name != display_name
+        }
+        renamed[display_name] = entry
+        section_data.clear()
+        section_data.update(renamed)
+    else:
+        section_data[display_name] = entry
     save_config()
     return display_name
 
@@ -250,10 +256,7 @@ class SubscriptionModal(EntryModal):
     _LISTS_DIR = SUBSCRIPTION_LISTS_DIR
 
     def build_entry(self, values: dict[str, str], error: Label) -> list[str] | None:
-        entry = build_subscription_entry(values)
-        if entry is None:
-            error.update("Archive filename is required.")
-        return entry
+        return build_subscription_entry(values)
 
 
 class DeleteEntryModal(ModalScreen[bool]):

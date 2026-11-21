@@ -146,6 +146,9 @@ ItemGrid {
 }
 
 .ignore-archive-label {
+    width: auto;
+    height: 3;
+    content-align: left middle;
     margin-left: 2;
 }
 
