@@ -16,6 +16,7 @@ The user interface gets a complete redesign, along with some changes to how appe
     - This change makes the button to open the list file always visible.
 - Append Mode Changes
   - Each subscription job now has its own append list, letting you run multiple append jobs at the same time.
+  - These append lists are stored in the new `append_lists` folder.
 - Clicking on the filename in the search window will open the corresponding list file.
 
 ### Fixes:
@@ -30,6 +31,8 @@ The user interface gets a complete redesign, along with some changes to how appe
 - When creating a new subscription list, the archive filename now automatically defaults to the list filename when left blank.
 - `config-help.md` should now have the correct example format.
 - A shortcut to the trash folder has been added to the settings menu.
+- "Category folder" has been renamed to "Destination Folder" in the list editor.
+- "List filename" and "Destination Folder" have been swapped in the list editor to follow the config order.
 
 ## 0.2.2 - 2026/10/08
 I bring some small anti-annoyance changes with this version.
