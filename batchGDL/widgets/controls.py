@@ -2,7 +2,7 @@ from textual import on
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
 from textual.widget import Widget
-from textual.widgets import ContentSwitcher, Markdown
+from textual.widgets import ContentSwitcher, Markdown, Rule
 
 from .add_list_pane import AddListPane
 from .common import ConfigChanged
@@ -13,12 +13,13 @@ from .settings_pane import SettingsPane
 
 
 class Controls(Widget):
-    BORDER_TITLE = "Controls"
+    BORDER_TITLE = "-"
 
     def compose(self) -> ComposeResult:
         with ContentSwitcher(initial="none", id="controls-switcher"):
             with Horizontal(id="content-download"):
                 yield DownloadPane()
+                yield Rule(orientation="vertical")
                 yield EditPane()
             yield SearchPane()
             yield SettingsPane()
@@ -32,18 +33,23 @@ class Controls(Widget):
         match data:
             case "search":
                 switcher.current = "content-search"
+                self.border_title = "Search"
                 self._set_selection(None, None)
             case "settings":
                 switcher.current = "content-settings"
+                self.border_title = "Settings"
                 self._set_selection(None, None)
             case (("single" | "subscription") as kind, name):
                 switcher.current = "content-download"
+                self.border_title = "Download"
                 self._set_selection(kind, name)
             case "add_list":
                 switcher.current = "content-add-list"
+                self.border_title = "Add List"
                 self._set_selection(None, None)
             case _:
                 switcher.current = "none"
+                self.border_title = self.BORDER_TITLE
                 self._set_selection(None, None)
 
     def _set_selection(self, kind: str | None, name: str | None) -> None:

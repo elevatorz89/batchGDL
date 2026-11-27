@@ -32,6 +32,12 @@
         "stest23",
         "stest23",
         "stest23"
+      ],
+      "display_name": [
+        "dest_folder",
+        "list_filename",
+        "archive",
+        "--extra-flags"
       ]
     }
   },

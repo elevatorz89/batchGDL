@@ -1,21 +1,22 @@
 # Changelog
 
-## 0.3 - 2026/11/XX
+## 0.3 - 2026/11/24
 The user interface gets a complete redesign, along with some changes to how append mode works.
 
 ### Update Instructions
-- If you already have a copy of batchGDL, ***delete the existing batchGDL folder*** before dropping in the version inside the zip. The structure of the code has changed since the last update. Avoiding this step might cause unintended behavior.
+- If you already have a copy of batchGDL, ***delete the existing batchGDL folder*** before dropping in the version inside the zip. The structure of the code has changed since the last update. Skipping this step might cause unintended behavior or errors.
 - The readme has been updated. If you have a local copy, consider replacing it.
-- Append list behavior has changed. If you still have a "#append.txt" file in your /lists folder, you should delete it.
+- Append list behavior has changed. If you still have a "#append.txt" file in your /lists folder, you should delete it. It doesn't affect the program's operation, but it'll prevent you from getting confused.
 - _**Do not replace the `batchGDL-config.json` or `gdl-config.json` files as it will destroy your settings!**_
 
 ### Added:
 - New UI
   - Download jobs are now listed in a tree-style list on the left, as are the search, settings, and add list buttons.
-  - The list editor is now always visible on the right side of the screen.
+  - The list editor is now always visible on the right side of the download window.
     - This change makes the button to open the list file always visible.
 - Append Mode Changes
-  - Each subscription job now has its own append list, letting you run multiple append jobs in parallel.
+  - Each subscription job now has its own append list, letting you run multiple append jobs at the same time.
+- Clicking on the filename in the search window will open the corresponding list file.
 
 ### Fixes:
 - Removed excess refresh config buttons from the settings menus.
@@ -26,7 +27,9 @@ The user interface gets a complete redesign, along with some changes to how appe
 ### Changes:
 - Lots of UI code has been moved to the widgets folder.
 - Terminal windows are titled after the job name.
-- When creating a new subscription list, the archive filename now automatically defaults to the list filename.
+- When creating a new subscription list, the archive filename now automatically defaults to the list filename when left blank.
+- `config-help.md` should now have the correct example format.
+- A shortcut to the trash folder has been added to the settings menu.
 
 ## 0.2.2 - 2026/10/08
 I bring some small anti-annoyance changes with this version.

@@ -1,9 +1,23 @@
 from textual import on
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
+from textual.markup import escape
 from textual.widgets import Input, Label, ListItem, ListView, Markdown
 
 from ..search import search
+from .common import open_editor_path
+
+
+class SearchResult(Label):
+    # the file:line prefix is a link that opens the result's list file.
+
+    def __init__(self, hit: dict) -> None:
+        location = escape(f"{hit['file']}:{hit['line_number']}")
+        super().__init__(f"[bold underline @click=open_file]{location}[/]  {escape(hit['line'])}")
+        self.path = hit["path"]
+
+    def action_open_file(self) -> None:
+        open_editor_path(self, self.path)
 
 
 class SearchPane(Vertical):
@@ -11,7 +25,8 @@ class SearchPane(Vertical):
         super().__init__(id="content-search")
 
     def compose(self) -> ComposeResult:
-        yield Markdown("Search through your list files. (ENTER key to search)")
+        yield Markdown("Type in a search term and hit the ENTER key to find results in your list files.")
+        yield Markdown("Click on the file name of a result to open the corresponding file.")
         yield Horizontal(Input(id="search-input", select_on_focus=True, placeholder="Search term…"))
         yield Label("", id="search-status")
         yield ListView(id="search-results")
@@ -41,5 +56,4 @@ class SearchPane(Vertical):
 
         status.update(f"{len(hits)} result(s) for '{term}'")
         for hit in hits:
-            label = f"[bold]{hit['file']}:{hit['line_number']}[/bold]  {hit['line']}"
-            results_view.append(ListItem(Label(label)))
+            results_view.append(ListItem(SearchResult(hit)))

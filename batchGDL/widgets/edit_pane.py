@@ -10,14 +10,14 @@ from textual.widgets import (
 from ..config import job_section, single_list_entry, subscription_entry
 from ..constants import SINGLE_LISTS_DIR, SUBSCRIPTION_LISTS_DIR
 from ..lists import ensure_list_txt, lists_txt_path
-from ..modals import (
-    DeleteEntryModal,
+from ..jobs import (
     LIST_FIELDS, SUBSCRIPTION_FIELDS,
     list_initial_values, subscription_initial_values,
     build_list_entry, build_subscription_entry,
-    list_file_from_values, list_file_from_entry,
-    save_job_entry, global_flags_value, save_global_flags, compose_entry_fields,
+    list_file_from_entry,
+    save_job_entry, global_flags_value, save_global_flags, ListFileConflict,
 )
+from ..modals import DeleteEntryModal, compose_entry_fields
 from .common import DOWNLOAD_ALL_LABEL, open_editor_path
 
 _EDIT_SINGLE_PREFIX = "edit-single-"
@@ -27,8 +27,6 @@ _GLOBAL_FLAGS_SUBSCRIPTIONS = "global-flags-subscriptions"
 
 
 class EditPane(Widget):
-
-    BORDER_TITLE = "Edit"
 
     class Saved(Message):
 
@@ -222,14 +220,18 @@ class EditPane(Widget):
             self._set_list_error(f"A {kind} with that display name already exists.")
             return None
 
+        try:
+            saved_name = save_job_entry(
+                section=section,
+                lists_dir=lists_dir,
+                original_name=self._name,
+                values=values,
+                entry=entry,
+            )
+        except ListFileConflict as e:
+            self._set_list_error(f"{e} Pick a different list filename.")
+            return None
         self._set_list_error("")
-        saved_name = save_job_entry(
-            section=section,
-            lists_dir=lists_dir,
-            original_name=self._name,
-            values=values,
-            entry=entry,
-        )
         self._name = saved_name
         return saved_name
 
@@ -260,19 +262,15 @@ class EditPane(Widget):
             self.notify("Select a list or subscription first.", severity="warning")
             return
         if self._kind == "single":
-            values = self._field_values(LIST_FIELDS, _EDIT_SINGLE_PREFIX)
             lists_dir = SINGLE_LISTS_DIR
             section = "single"
         else:
-            values = self._field_values(SUBSCRIPTION_FIELDS, _EDIT_SUB_PREFIX)
             lists_dir = SUBSCRIPTION_LISTS_DIR
             section = "subscription"
 
-        list_file = list_file_from_values(values)
-        if not list_file:
-            entry = job_section(section).get(self._name)
-            if entry:
-                list_file = list_file_from_entry(section, entry)
+        # Use the saved filename so unsaved edits to the form don't create a new file.
+        entry = job_section(section).get(self._name)
+        list_file = list_file_from_entry(section, entry) if entry else None
         if not list_file:
             self.notify("No list file to open.", severity="warning")
             return

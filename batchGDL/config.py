@@ -150,7 +150,7 @@ def flags_without_option(flags: str | None, option: str) -> str:
     return shlex.join(out)
 
 
-def with_optional_flags(base: list[str], flags: str) -> list[str]:
+def with_extra_flags(base: list[str], flags: str) -> list[str]:
     flags = flags.strip().replace('"', "'")
     if not flags:
         return base

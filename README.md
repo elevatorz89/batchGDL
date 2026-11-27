@@ -3,10 +3,10 @@ A simple TUI for managing gallery-dl subscriptions with a simple interface, writ
 
 # Features
 - Manage independent download lists and subscriptions independently of each other.
-- An "append mode" that lets you redownload an entire subscription while ignoring the archive file. 
-- Apply persistent flags per tab.
-- Apply additional flags per download job.
-- Search through your download job files from within the TUI.
+- An "append" tab for downloading new links while inheriting the list's settings and ignoring date filters (and optionally, the archive file).
+- Manage global flags that apply to every download job of the same type.
+- Manage additional flags specific to individual download jobs.
+- Search through your download job files without leaving the TUI.
 - Shortcut buttons to config/log files.
 - Update gallery-dl without using the command line.
 
@@ -37,21 +37,22 @@ Download and unpack the zip file from the releases page. After doing so, edit th
 - `oauth-sites` - A comma separated array of sites that require OAuth to download (protected) media.
 
 By default, the file paths will point relative to the script folder.
+The "Destination folder" field in the app branches off of the `dl_folder` path.
 
 ## Running the script
 Run the `run_windows.bat` or `run_linux-macos.sh` scripts to make it easier on desktop. Otherwise, run `batchGDL/main.py` in your terminal of choice.
 
-On Linux/MacOS, you may need to run `chmod +x run_linux-macos.sh` to make the script executable.
+On Linux/macOS, you may need to run `chmod +x run_linux-macos.sh` to make the script executable.
 
 ## Updating
-To update from an older version, replace the old `batchGDL` folder with the new one. Do not replace your config files.
+To update from an older version, delete the old `batchGDL` folder and drag in the new one. Do not replace your config files.
 
 # Gallery-DL Help
 Refer to the official repositories for assistance and bugs related to the downloader and config file formatting:
 - https://github.com/mikf/gallery-dl
 - https://codeberg.org/mikf/gallery-dl
 
-If a gallery-dl update fixes an issue, you can update it from the Config tab.
+If a gallery-dl update fixes an issue, you can update it from the Update tab in the settings menu.
 
 # FAQ
 - What does the Append Tab do?
@@ -66,7 +67,7 @@ If a gallery-dl update fixes an issue, you can update it from the Config tab.
   2. If you're restoring a subscriptions list, make sure to restore its append list (named `ap_[listname].txt`) as well.
   3. Then re-create the entry with the "Add List" button. Make sure that the list filename matches, or it won't relink.
 - I can't download things from a particular site.
-  - This is most likely an issue with gallery-dl. Try updating it from the Config tab, then file an issue on their [GitHub](https://github.com/mikf/gallery-dl) or [Codeberg](https://codeberg.org/mikf/gallery-dl) page if the issue persists.
+  - This is most likely an issue with gallery-dl. Try updating it from the Update tab in the settings menu, then file an issue on their [GitHub](https://github.com/mikf/gallery-dl) or [Codeberg](https://codeberg.org/mikf/gallery-dl) page if the issue persists.
   - Sometimes, sites may require you to provide cookies, an API key, or for you to log in using OAuth.
 - How do I reorder my download jobs?
   - Your download jobs are based upon their ordering in the config file. Reorder them manually and refresh the config to see the changes. Reordering jobs from within the TUI may be a future feature if there's enough demand for it.

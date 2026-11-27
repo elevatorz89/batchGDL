@@ -72,6 +72,7 @@ def search(term: str) -> list[dict]:
                                 score,
                                 {
                                     "file": f"{folder}/{fname}",
+                                    "path": path,
                                     "line_number": lineno,
                                     "line": line,
                                 },

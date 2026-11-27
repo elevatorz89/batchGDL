@@ -20,15 +20,15 @@ Download lists are formatted like so:
       "list_one_name":[
           "list_file", 
           "dest_folder", 
-          "optional_flags"
+          "extra_flags"
           ],
       }
     "subscription": {
       "subscription_one_name":
-        ["list_file", 
-        "dest_folder", 
+        ["dest_folder", 
+        "list_file", 
         "archive", 
-        "optional_flags"],
+        "extra_flags"],
       }
   }
 }
@@ -38,7 +38,10 @@ Download lists are formatted like so:
 - `dest_folder` - The job's download subfolder. (located underneath `dl_folder`)
   - If you want to group certain download jobs together (e.g. Fantasy Art) then you could give every download job in this "category" the same destination folder.
 - `archive` - Filename of the job's archive file. (no extension)
-- `optional_flags` - Extra flags to use for this download job.
+- `extra_flags` - Additional flags to use for this specific download job.
+> Note:
+> 
+> Flags in `extra_flags` are passed into the download command after the global flags. If the duplicated flag takes only one value, the one specified in this field will override the one listed in the global flags. If the flag takes multiple values or can be repeated, both values will be applied. Check the gallery-dl documentation to make sure your combination won't cause unintended behavior.
 
 # Template (v2)
 ```
