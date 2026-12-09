@@ -13,21 +13,25 @@ from .config import (
     reload_config,
 )
 from .constants import SUBSCRIPTION_LISTS_DIR
-from .lists import lists_txt_path
+from .lists import job_log_path, lists_txt_path
 
 
-def log_file_path() -> str:
-    return config.get("log_file") or "logfile_latest.txt"
-
-
-def log_download_job(job_name: str) -> None:
+def log_download_job(job_name: str, log_path: str) -> None:
+    # also creates the log folder, which gallery-dl needs to exist before it can open the log.
     stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     entry = f'\n-----[Download job "{job_name}" at {stamp}]-----\n'
-    path = log_file_path()
-    parent = os.path.dirname(os.path.abspath(path))
-    os.makedirs(parent, exist_ok=True)
-    with open(path, "a", encoding="utf-8") as fh:
+    os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
+    with open(log_path, "a", encoding="utf-8") as fh:
         fh.write(entry)
+
+
+def clear_log(log_path: str) -> bool:
+    # truncates the log so a running job can continue writing to it
+    if not os.path.isfile(log_path):
+        return False
+    with open(log_path, "w", encoding="utf-8"):
+        pass
+    return True
 
 
 def build_command(
@@ -39,6 +43,7 @@ def build_command(
     lists_dir: str = SUBSCRIPTION_LISTS_DIR,
     global_flags: str | None = None,
     extra_flags: str | None = None,
+    log_path: str | None = None,
 ) -> list[str]:
     command = [
         "gallery-dl",
@@ -51,18 +56,26 @@ def build_command(
     ]
     if archive:
         command.extend(["--download-archive", f"archive/{archive}.sqlite3"])
+    if log_path:
+        # overrides the log path, keeping any format rules from the config.
+        # since gallery-dl defaults to overwriting the log file, append mode is selected here.
+        command.extend([
+            "-o", f"output.logfile.path={os.path.abspath(log_path)}",
+            "-o", "output.logfile.mode=a",
+        ])
     command.extend(parse_extra_flags(global_flags))
     command.extend(parse_extra_flags(extra_flags))
     return command
 
 
-def _download_all_jobs(subs: dict[str, list]) -> list[tuple[str, list[str]]]:
+def _download_all_jobs(subs: dict[str, list]) -> list[tuple[str, list[str], str]]:
     global_flags = global_flags_string("global-flags-subscriptions")
-    jobs: list[tuple[str, list[str]]] = []
+    jobs: list[tuple[str, list[str], str]] = []
     for name, tup in subs.items():
         if len(tup) < 3:
             continue
         dest_folder, list_file, archive = tup[0], tup[1], tup[2]
+        log_path = job_log_path("subscription", list_file)
         jobs.append(
             (
                 name,
@@ -74,7 +87,9 @@ def _download_all_jobs(subs: dict[str, list]) -> list[tuple[str, list[str]]]:
                     lists_dir=SUBSCRIPTION_LISTS_DIR,
                     global_flags=global_flags,
                     extra_flags=entry_extra_flags(tup, 3),
+                    log_path=log_path,
                 ),
+                log_path,
             )
         )
     return jobs
@@ -143,17 +158,17 @@ def build_download_job_command(
     )
 
 
-def run_download_all(jobs: list[tuple[str, list[str]]], work_dir: str) -> None:
+def run_download_all(jobs: list[tuple[str, list[str], str]], work_dir: str) -> None:
     reload_config()
     _ensure_work_dir(work_dir)
 
     print(f"Download All: {len(jobs)} subscription(s)")
     print()
     try:
-        for index, (name, command) in enumerate(jobs, start=1):
+        for index, (name, command, log_path) in enumerate(jobs, start=1):
             print(f"[{index}/{len(jobs)}] {name}")
             try:
-                log_download_job(name)
+                log_download_job(name, log_path)
             except OSError as e:
                 print(f"Could not write log header: {e}")
             try:
@@ -182,19 +197,21 @@ def build_download_all_command(subs: dict[str, list], *, work_dir: str | None = 
 
 
 def run_oauth_reset(sites: list[str], gdl_config: str) -> None:
+    # Disables writing to a log file
+    no_log = ["-o", "output.logfile=null"]
     print(f"OAuth reset: {len(sites)} site(s)")
     print()
     try:
         for index, site in enumerate(sites, start=1):
             print(f"[{index}/{len(sites)}] {site}")
             clear = subprocess.run(
-                ["gallery-dl", "--clear-cache", site, "--config", gdl_config],
+                ["gallery-dl", "--clear-cache", site, "--config", gdl_config, *no_log],
             )
             if clear.returncode != 0:
                 print(f"Cache clear for {site} exited with code {clear.returncode}.")
             try:
                 result = subprocess.run(
-                    ["gallery-dl", f"oauth:{site}", "--config", gdl_config],
+                    ["gallery-dl", f"oauth:{site}", "--config", gdl_config, *no_log],
                 )
             except KeyboardInterrupt:
                 print("\nInterrupted by user.")

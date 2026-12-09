@@ -39,7 +39,7 @@ def open_editor(path: str) -> None:
         )
 
 
-def move_to_trash(path: str) -> None:
+def move_to_trash(path: str, filename: str | None = None) -> None:
     path = os.path.abspath(path)
     if not os.path.lexists(path):
         return
@@ -47,7 +47,7 @@ def move_to_trash(path: str) -> None:
     trash_dir = os.path.abspath(TRASH_LISTS_DIR)
     os.makedirs(trash_dir, exist_ok=True)
 
-    filename = os.path.basename(path)
+    filename = filename or os.path.basename(path)
     destination = os.path.join(trash_dir, filename)
     if os.path.lexists(destination):
         stem, extension = os.path.splitext(filename)
@@ -59,7 +59,13 @@ def move_to_trash(path: str) -> None:
                 break
             suffix += 1
 
-    shutil.move(path, destination)
+    try:
+        shutil.move(path, destination)
+    except OSError:
+        # falls back to copy then delete
+        if os.path.lexists(path) and os.path.lexists(destination):
+            os.remove(destination)
+        raise
 
 
 def clear_list_trash() -> int:

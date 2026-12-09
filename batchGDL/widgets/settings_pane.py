@@ -8,8 +8,8 @@ from textual.app import ComposeResult
 from textual.containers import ItemGrid, Vertical
 from textual.widgets import Button, Markdown, OptionList, TabbedContent, TabPane
 
-from ..config import BATCHGDL_CONFIG_PATH, config, config_file_path, oauth_option_labels, oauth_sites
-from ..constants import APP_VERSION, GITHUB_REPO, TRASH_LISTS_DIR
+from ..config import BATCHGDL_CONFIG_PATH, config_file_path, oauth_option_labels, oauth_sites
+from ..constants import APP_VERSION, GITHUB_REPO, LOGS_DIR, TRASH_LISTS_DIR
 from ..downloads import build_oauth_reset_command
 from ..modals import ClearTrashModal
 from ..system import open_editor, spawn_new_console
@@ -32,14 +32,14 @@ class SettingsPane(Vertical):
                 yield ItemGrid(
                     Button("Edit batchGDL Config", id="edit-config-button"),
                     Button("Edit Gallery DL Config", id="edit-gdl-config-button"),
-                    Button("Open Log File", id="open-log-file-button"),
+                    Button("Open Logs Folder", id="open-logs-folder-button"),
                     Button("Refresh Config", id="refresh-config-button"),
                     classes="config-actions",
                     min_column_width=22,
                 )
                 yield ItemGrid(
                     Button("Open Trash Folder", id="open-trash-folder-button"),
-                    Button("Delete Trashed Lists", id="delete-trashed-lists-button", variant="error"),
+                    Button("Empty Trash", id="delete-trashed-lists-button", variant="error"),
                     classes="config-actions",
                     min_column_width=22,
                 )
@@ -81,9 +81,13 @@ class SettingsPane(Vertical):
     def on_edit_gdl_config_pressed(self, event: Button.Pressed) -> None:
         open_editor_path(self, config_file_path())
 
-    @on(Button.Pressed, "#open-log-file-button")
-    def on_open_log_file_pressed(self, event: Button.Pressed) -> None:
-        open_editor_path(self, config["log_file"])
+    @on(Button.Pressed, "#open-logs-folder-button")
+    def on_open_logs_folder_pressed(self, event: Button.Pressed) -> None:
+        try:
+            os.makedirs(LOGS_DIR, exist_ok=True)
+            open_editor(LOGS_DIR)
+        except OSError as e:
+            self.notify(f"Could not open logs folder: {e}", severity="error")
 
     @on(Button.Pressed, "#open-trash-folder-button")
     def on_open_trash_folder_pressed(self, event: Button.Pressed) -> None:

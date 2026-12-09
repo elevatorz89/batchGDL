@@ -7,7 +7,8 @@ A simple TUI for managing gallery-dl subscriptions with a simple interface, writ
 - Manage global flags that apply to every download job of the same type.
 - Manage additional flags specific to individual download jobs.
 - Search through your download job files without leaving the TUI.
-- Shortcut buttons to config/log files.
+- Each download job keeps its own log in the `logs` folder, viewable from the Logs tab.
+- Shortcut buttons to config files and the logs folder.
 - Update gallery-dl without using the command line.
 
 # Installation
@@ -32,7 +33,6 @@ python -m pip install rapidfuzz textual gallery-dl
 Download and unpack the zip file from the releases page. After doing so, edit the settings in the `batchGDL-config.json` file:
 
 - `config_file` - Path to your gallery-dl config file. (include the file extension)
-- `log_file` - Path to your gallery-dl logs file.
 - `dl_folder` - Path to a folder to store your downloaded media.
 - `oauth-sites` - A comma separated array of sites that require OAuth to download (protected) media.
 
@@ -65,7 +65,8 @@ If a gallery-dl update fixes an issue, you can update it from the Update tab in 
   - Deleted lists are stored in your `lists/trash` folder.
   1. Move the list back to the single or subscriptions folder. 
   2. If you're restoring a subscriptions list, make sure to restore its append list (named `ap_[listname].txt`) as well.
-  3. Then re-create the entry with the "Add List" button. Make sure that the list filename matches, or it won't relink.
+  3. If you want to restore the log, move it back to the `logs` folder, under the single/subscription subfolder.
+  4. Then re-create the entry with the "Add List" button. Make sure that the list filename matches, or it won't relink.
 - I can't download things from a particular site.
   - This is most likely an issue with gallery-dl. Try updating it from the Update tab in the settings menu, then file an issue on their [GitHub](https://github.com/mikf/gallery-dl) or [Codeberg](https://codeberg.org/mikf/gallery-dl) page if the issue persists.
   - Sometimes, sites may require you to provide cookies, an API key, or for you to log in using OAuth.

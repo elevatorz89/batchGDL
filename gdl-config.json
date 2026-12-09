@@ -9,7 +9,6 @@
     },
     "output":{
         "logfile": {
-            "path": "logfile_latest.txt",
             "mode": "a",
             "format": {
                 "debug"  : "[{asctime}][{levelname}] {message}",

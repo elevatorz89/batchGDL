@@ -4,7 +4,7 @@ from rich.text import Text
 from textual import on
 from textual.app import ComposeResult
 from textual.containers import Horizontal, ItemGrid, Vertical
-from textual.widgets import Button, Label, Markdown, Static, Switch, TabbedContent, TabPane
+from textual.widgets import Button, Label, Log, Markdown, Static, Switch, TabbedContent, TabPane
 
 from ..config import (
     flags_without_option, global_flags_string, job_section,
@@ -12,9 +12,12 @@ from ..config import (
 )
 from ..constants import APPEND_LISTS_DIR, SINGLE_LISTS_DIR, SUBSCRIPTION_LISTS_DIR
 from ..downloads import build_command, build_download_all_command, build_download_job_command, log_download_job
-from ..lists import append_list_name, ensure_list_txt, list_file_is_empty, lists_txt_path
+from ..lists import append_list_name, ensure_list_txt, job_log_path, list_file_is_empty, lists_txt_path
+from ..modals import ClearLogModal
 from ..system import spawn_new_console
 from .common import DOWNLOAD_ALL_LABEL, open_editor_path
+
+_LOG_VIEW_MAX_BYTES = 512 * 1024
 
 
 class SelectionCard(Vertical):
@@ -98,7 +101,16 @@ class DownloadPane(Vertical):
                     classes="subs-actions",
                     min_column_width=16,
                 )
-
+            with TabPane("Logs", id="download-logs-tab"):
+                yield Static("", id="job-log-status")
+                yield Log(id="job-log", highlight=False)
+                yield ItemGrid(
+                    Button("Refresh", id="refresh-log-button"),
+                    Button("Open in Editor", id="open-log-button"),
+                    Button("Clear Log", id="clear-log-button", variant="error"),
+                    classes="subs-actions",
+                    min_column_width=14,
+                )
     ############################ Selection ############################
 
     def set_selection(self, kind: str | None, name: str | None, *, reset_options: bool = True) -> None:
@@ -112,13 +124,21 @@ class DownloadPane(Vertical):
         if reset_options:
             self.query_one("#ignore-archive", Switch).value = False
 
-        # locks append tab for single lists and the download all screen
+        # locks append and logs tabs on the download all screen, and the append tab for single lists
         tabs = self.query_one("#download-tabs", TabbedContent)
-        if kind == "single" or (kind == "subscription" and name == DOWNLOAD_ALL_LABEL):
-            tabs.active = "download-main-tab"
+        download_all = kind == "subscription" and name == DOWNLOAD_ALL_LABEL
+        if kind == "single" or download_all:
+            if tabs.active == "download-append-tab" or download_all:
+                tabs.active = "download-main-tab"
             tabs.disable_tab("download-append-tab")
         else:
             tabs.enable_tab("download-append-tab")
+        if download_all:
+            tabs.disable_tab("download-logs-tab")
+        else:
+            tabs.enable_tab("download-logs-tab")
+        if tabs.active == "download-logs-tab":
+            self._reload_log()
 
     def _update_selection_card(self, kind: str | None, name: str | None) -> None:
         card = self.query_one("#download-selection-card", SelectionCard)
@@ -143,6 +163,84 @@ class DownloadPane(Vertical):
             card.show(None, hint="Select a single subscription first.")
             return
         card.show(name)
+
+    ############################ Logs ############################
+
+    def _selected_log_path(self) -> str | None:
+        name = self._name
+        if not name or name == DOWNLOAD_ALL_LABEL:
+            return None
+        if self._kind == "single":
+            entry = single_list_entry(name)
+            return job_log_path("single", entry[0]) if entry else None
+        if self._kind == "subscription":
+            entry = subscription_entry(name)
+            return job_log_path("subscription", entry[1]) if entry else None
+        return None
+
+    def _set_log_status(self, message: str) -> None:
+        status = self.query_one("#job-log-status", Static)
+        status.display = bool(message)
+        status.update(Text(message, style="italic"))
+
+    def _reload_log(self) -> None:
+        log = self.query_one("#job-log", Log)
+        log.clear()
+        path = self._selected_log_path()
+        if not path:
+            self._set_log_status("Select a list to view its log.")
+            return
+        if not os.path.isfile(path):
+            self._set_log_status("")
+            return
+        try:
+            with open(path, "rb") as fh:
+                size = fh.seek(0, os.SEEK_END)
+                truncated = size > _LOG_VIEW_MAX_BYTES
+                fh.seek(size - _LOG_VIEW_MAX_BYTES if truncated else 0)
+                if truncated:
+                    fh.readline()
+                data = fh.read()
+        except OSError as e:
+            self._set_log_status(f"Could not read log: {e}")
+            return
+        if truncated:
+            self._set_log_status("Showing the end of a large log. Use \"Open in Editor\" to see all of it.")
+        else:
+            self._set_log_status("")
+        log.write_lines(data.decode("utf-8", errors="replace").splitlines())
+
+    @on(TabbedContent.TabActivated, "#download-tabs", pane="#download-logs-tab")
+    def on_logs_tab_activated(self, event: TabbedContent.TabActivated) -> None:
+        self._reload_log()
+
+    @on(Button.Pressed, "#refresh-log-button")
+    def on_refresh_log_pressed(self, event: Button.Pressed) -> None:
+        self._reload_log()
+
+    @on(Button.Pressed, "#open-log-button")
+    def on_open_log_pressed(self, event: Button.Pressed) -> None:
+        path = self._selected_log_path()
+        if not path:
+            self.notify("Select a list or subscription first.", severity="warning")
+            return
+        open_editor_path(self, path)
+
+    @on(Button.Pressed, "#clear-log-button")
+    def on_clear_log_pressed(self, event: Button.Pressed) -> None:
+        path = self._selected_log_path()
+        if not path or not self._name:
+            self.notify("Select a list or subscription first.", severity="warning")
+            return
+        if not os.path.isfile(path):
+            self.notify("There's no log to clear.", severity="information")
+            return
+
+        def on_dismiss(cleared: bool | None) -> None:
+            if cleared:
+                self._reload_log()
+
+        self.app.push_screen(ClearLogModal(self._name, path), on_dismiss)
 
     ############################ Append ############################
 
@@ -196,6 +294,7 @@ class DownloadPane(Vertical):
             lists_dir=APPEND_LISTS_DIR,
             global_flags=global_flags,
             extra_flags=extra_flags,
+            log_path=job_log_path("subscription", list_file),
             job_name=f"{name} (append)",
             notify_message=f"Starting append download for {name}.",
         )
@@ -234,6 +333,7 @@ class DownloadPane(Vertical):
             lists_dir=SINGLE_LISTS_DIR,
             global_flags=global_flags_string("global-flags-single"),
             extra_flags=extra_flags,
+            log_path=job_log_path("single", list_file),
             job_name=name,
             notify_message=f"Starting download for {name} in a new terminal window.",
         )
@@ -261,6 +361,7 @@ class DownloadPane(Vertical):
             archive=archive,
             global_flags=global_flags_string("global-flags-subscriptions"),
             extra_flags=extra_flags,
+            log_path=job_log_path("subscription", list_file),
             job_name=name,
             notify_message=f"Starting download for {name}.",
         )
@@ -294,14 +395,14 @@ class DownloadPane(Vertical):
         lists_dir: str = SUBSCRIPTION_LISTS_DIR,
         global_flags: str | None = None,
         extra_flags: str | None = None,
-        job_name: str | None = None,
+        log_path: str,
+        job_name: str,
         notify_message: str | None = None,
     ) -> None:
-        if job_name:
-            try:
-                log_download_job(job_name)
-            except OSError as e:
-                self.notify(f"Could not write log header: {e}", severity="warning")
+        try:
+            log_download_job(job_name, log_path)
+        except OSError as e:
+            self.notify(f"Could not write log header: {e}", severity="warning")
         if notify_message:
             self.notify(notify_message)
         spawn_new_console(
@@ -314,8 +415,9 @@ class DownloadPane(Vertical):
                     lists_dir=lists_dir,
                     global_flags=global_flags,
                     extra_flags=extra_flags,
+                    log_path=log_path,
                 ),
                 work_dir=os.getcwd(),
-                title=f"batchGDL — {job_name}" if job_name else None,
+                title=f"batchGDL — {job_name}",
             )
         )

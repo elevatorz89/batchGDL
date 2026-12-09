@@ -1,7 +1,7 @@
 import os
 import re
 
-from .constants import SUBSCRIPTION_LISTS_DIR
+from .constants import JOB_LOG_DIRS, SUBSCRIPTION_LISTS_DIR
 
 
 def slug_list_name(name: str) -> str:
@@ -16,6 +16,11 @@ def append_list_name(list_file: str) -> str:
 
 def lists_txt_path(name: str, lists_dir: str = SUBSCRIPTION_LISTS_DIR) -> str:
     return os.path.join(lists_dir, f"{name}.txt")
+
+
+def job_log_path(kind: str, list_file: str) -> str:
+    # each job logs to a file named after its list file, so appends share their subscription's log.
+    return lists_txt_path(list_file, JOB_LOG_DIRS[kind])
 
 
 def ensure_list_txt(list_file: str, lists_dir: str = SUBSCRIPTION_LISTS_DIR) -> None:

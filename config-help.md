@@ -1,7 +1,6 @@
 # Config Help
 
 - `config_file` - Path to your gallery-dl config file. (include the file extension)
-- `log_file` - Path to your gallery-dl logs file.
 - `dl_folder` - Path to a folder to store your downloaded media. Changing this will not reset the download state of a subscription.
 - `setup` - Checks if you've used batchGDL before. This prompts new users to edit the config file on the first launch.
 - `oauth-sites` - An array of sites that require OAuth to download (protected) media.
@@ -43,11 +42,10 @@ Download lists are formatted like so:
 > 
 > Flags in `extra_flags` are passed into the download command after the global flags. If the duplicated flag takes only one value, the one specified in this field will override the one listed in the global flags. If the flag takes multiple values or can be repeated, both values will be applied. Check the gallery-dl documentation to make sure your combination won't cause unintended behavior.
 
-# Template (v2)
+# Template (v3)
 ```
 {
   "config_file": "gdl-config.json",
-  "log_file": "logfile_latest.txt",
   "dl_folder": "downloads/",
   "setup": "false",
   "oauth-sites": [
@@ -63,7 +61,7 @@ Download lists are formatted like so:
   "global-flags-subscriptions": [
     "--filter 'date >= datetime(1970, 1, 1) or abort()' --cookies-from-browser firefox"
   ],
-  "config_ver": 2
+  "config_ver": 3
 }
 ```
 > Note that the format of the date filter is `datetime(YYYY, MM, DD)`.

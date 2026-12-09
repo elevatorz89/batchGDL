@@ -1,12 +1,11 @@
 {
   "config_file": "gdl-config.json",
-  "log_file": "logfile_latest.txt",
   "dl_folder": "downloads/",
   "setup": "true",
   "oauth-sites": [
     ""
   ],
-  "config_ver": 2,
+  "config_ver": 3,
   "download-jobs": {
     "single": {
       "test": [
@@ -38,6 +37,11 @@
         "list_filename",
         "archive",
         "--extra-flags"
+      ],
+      "kavaeric2": [
+        "kavaeric",
+        "kavaeric2",
+        "kavaeric"
       ]
     }
   },

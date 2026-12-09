@@ -15,7 +15,7 @@ from ..jobs import (
     list_initial_values, subscription_initial_values,
     build_list_entry, build_subscription_entry,
     list_file_from_entry,
-    save_job_entry, global_flags_value, save_global_flags, ListFileConflict,
+    save_job_entry, global_flags_value, save_global_flags, ListFileConflict, JobLogInUse,
 )
 from ..modals import DeleteEntryModal, compose_entry_fields
 from .common import DOWNLOAD_ALL_LABEL, open_editor_path
@@ -231,6 +231,9 @@ class EditPane(Widget):
         except ListFileConflict as e:
             self._set_list_error(f"{e} Pick a different list filename.")
             return None
+        except JobLogInUse as e:
+            self._set_list_error(str(e))
+            return None
         self._set_list_error("")
         self._name = saved_name
         return saved_name
@@ -333,7 +336,7 @@ class EditPane(Widget):
             title,
             name,
             section,
-            note="The list file will be moved to the list trash folder.",
+            note="The list file and its log will be moved to the trash folder.",
             list_file=list_file,
             trash_list_file=True,
             lists_dir=lists_dir,
@@ -343,4 +346,4 @@ class EditPane(Widget):
         if not result:
             return
         self.post_message(self.Deleted())
-        self.notify("List removed and file sent to trash.", severity="information")
+        self.notify("List sent to trash.", severity="information")

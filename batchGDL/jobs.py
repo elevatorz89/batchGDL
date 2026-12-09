@@ -1,12 +1,17 @@
 import os
 
 from .config import config, save_config, entry_extra_flags, job_section, with_extra_flags
-from .constants import APPEND_LISTS_DIR
+from .constants import APPEND_LISTS_DIR, JOB_LOG_DIRS
 from .lists import append_list_name, slug_list_name, ensure_or_rename_list_txt, lists_txt_path
 
 
 class ListFileConflict(Exception):
     # raised when renaming a list file would collide with a file that already exists.
+    pass
+
+
+class JobLogInUse(Exception):
+    # raised when the job's log can't be renamed, usually because a download already has it open.
     pass
 
 LIST_FIELDS: tuple[tuple[str, str, str], ...] = (
@@ -95,7 +100,6 @@ def _rename_conflicts(old_name: str, new_name: str, lists_dir: str) -> bool:
     new_path = lists_txt_path(new_name, lists_dir)
     if not (os.path.isfile(old_path) and os.path.isfile(new_path)):
         return False
-    # Windows paths are case-insensitive, so a case-only rename points at the same file.
     return not os.path.samefile(old_path, new_path)
 
 
@@ -108,7 +112,7 @@ def save_job_entry(
     entry: list[str],
 ) -> str:
     # returns saved display name. raises ListFileConflict without changing anything
-    # if the new list filename (or its append list) already exists.
+    # if the new list filename (or its append list or log) already exists.
     display_name = values["display-name"]
     section_data = job_section(section)
 
@@ -126,8 +130,20 @@ def save_job_entry(
             raise ListFileConflict(
                 f'An append list named "{append_list_name(new_list_file)}" already exists.'
             )
+        if _rename_conflicts(old_list_file, new_list_file, JOB_LOG_DIRS[section]):
+            raise ListFileConflict(
+                f'A log named "{new_list_file}" already exists in {JOB_LOG_DIRS[section]}.'
+            )
 
     if new_list_file:
+        if old_list_file:
+            # if a job is currently running, the below fails.
+            try:
+                ensure_or_rename_list_txt(
+                    old_list_file, new_list_file, JOB_LOG_DIRS[section], create_if_missing=False
+                )
+            except OSError as e:
+                raise JobLogInUse("Update failed as log file is open. (Is this job currently running?)") from e
         ensure_or_rename_list_txt(old_list_file, new_list_file, lists_dir)
         if section == "subscription" and old_list_file:
             # Keep the subscription's append list (if it has one) matched to its list file.

@@ -59,6 +59,25 @@ Controls #download-append-tab {
     scrollbar-gutter: stable;
 }
 
+Controls #download-logs-tab {
+    overflow: hidden;
+}
+
+#job-log-status {
+    color: $text-muted;
+    margin: 1 4 0 4;
+}
+
+#job-log {
+    height: 1fr;
+    margin: 1 4 0 4;
+    border: round $panel-lighten-2;
+}
+
+#download-logs-tab .subs-actions {
+    margin-bottom: 1;
+}
+
 Controls EditPane .edit-pane-scroll {
     height: 1fr;
     scrollbar-gutter: stable;
@@ -206,6 +225,10 @@ ItemGrid {
     border: wide $primary;
     background: $surface;
     padding: 1 2;
+}
+
+.list-modal Label {
+    width: 100%;
 }
 
 .list-modal-scroll {
