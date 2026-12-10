@@ -8,5 +8,5 @@ JOB_LOG_DIRS = {
     "subscription": f"{LOGS_DIR}/subscriptions",
 }
 CONFIG_VERSION = 3
-APP_VERSION = "0.3-rc"
+APP_VERSION = "0.3"
 GITHUB_REPO = "elevatorz89/batchGDL"

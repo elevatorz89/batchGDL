@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3 - 2026/12/09
+## 0.3 - 2026/12/10
 The user interface gets a complete redesign, along with some changes to how append mode works.
 
 ### Update Instructions
@@ -16,7 +16,7 @@ The user interface gets a complete redesign, along with some changes to how appe
     - This change makes the button to open the list file always visible.
 - Append Mode Changes
   - Each subscription job now has its own append list, letting you run multiple append jobs at the same time.
-  - These append lists are stored in the new `/append` folder.
+  - These append lists are stored in the new `lists/append` folder.
 - Clicking on the filename in the search window will open the corresponding list file.
 - Per-Job Logs
   - Each download job has its own log file in the new `/logs` folder.
@@ -33,7 +33,7 @@ The user interface gets a complete redesign, along with some changes to how appe
 - When creating a new subscription list, the archive filename now automatically defaults to the list filename when left blank.
 - `config-help.md` should now have the correct example format.
 - A shortcut to the trash folder has been added to the settings menu.
-- "Open Log File" in the settings menu has been replaced with "Open Logs Folder". 
+- "Open Log File" in the settings menu has been replaced with "Open Logs Folder".
 - The `log_file` config option is no longer used, so it's been removed from the config.
 - "Category folder" has been renamed to "Destination Folder" in the list editor.
 - "List filename" and "Destination Folder" have been swapped in the list editor to follow the config order.

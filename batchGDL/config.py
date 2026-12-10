@@ -60,7 +60,7 @@ def update_config(curr_version, new_version) -> None:
             data["config_ver"] = 3
             print("Updated config to v3.")
             curr_version = 3
-            print('Note before continuing: ""path": "logfile_latest.txt"," has been removed from the gdl-config.json file by default due to how v0.3 changes log storage. You can keep this line in the config if you want, but it is now redundant.')
+            print('Note before continuing: ["path": "logfile_latest.txt"] has been removed from the gdl-config.json file by default due to how v0.3 changes log storage. You can keep this line in the config if you want, but it is now redundant.')
             input("Press enter to continue...")
 
     with open(BATCHGDL_CONFIG_PATH, "w", encoding="utf-8") as f:
