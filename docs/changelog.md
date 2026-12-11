@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.3 - 2026/12/11
-The user interface gets a complete redesign, along with some changes to how append mode works.
+I've been busy for the past two months, but I've gotten enough free time to update this. The user interface gets a complete redesign, along with some changes to how append mode works, and a log view inside the app.
 
 ### Update Instructions
 - If you already have a copy of batchGDL, ***delete the existing batchGDL folder*** before dropping in the version inside the zip. The structure of the code has changed since the last update. Skipping this step might cause unintended behavior or errors.
