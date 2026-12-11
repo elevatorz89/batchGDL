@@ -2,6 +2,7 @@
   "config_file": "gdl-config.json",
   "dl_folder": "downloads/",
   "setup": "false",
+  "config_ver": 3,
   "oauth-sites": [
     ""
   ],
@@ -14,6 +15,5 @@
   ],
   "global-flags-subscriptions": [
     "--filter 'date >= datetime(1970, 1, 1) or abort()' --cookies-from-browser firefox"
-  ],
-  "config_ver": 3
+  ]
 }

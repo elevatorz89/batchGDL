@@ -1,14 +1,19 @@
+![banner.png](docs/assets/banner.png)
 # batchGDL
-A simple TUI for managing gallery-dl subscriptions with a simple interface, written in python. It's recommended to be familiar with gallery-dl before using this script.
+batchGDL is a TUI for managing gallery-dl download jobs and subscriptions, written in python.
 
 # Features
-- Manage independent download lists and subscriptions independently of each other.
-- An "append" tab for downloading new links while inheriting the list's settings and ignoring date filters (and optionally, the archive file).
-- Manage global flags that apply to every download job of the same type.
-- Manage additional flags specific to individual download jobs.
-- Search through your download job files without leaving the TUI.
-- Each download job keeps its own log in the `logs` folder, viewable from the Logs tab.
-- Shortcut buttons to config files and the logs folder.
+- Create and manage download jobs for any site supported by gallery-dl.
+- Two job types:
+  - Single Lists for one-off downloads.
+  - Subscription lists for keeping ongoing archives of accounts.
+- The Append Tab:
+  - Add new links or accounts to a subscription list while inheriting the list's settings, but ignoring date filters (and optionally, the archive file).
+- Change download job settings within the app without editing the config file directly.
+- Manage job-specific and "global" flags per job type.
+- A search function to look through your list files.
+- Per-job log files, viewable from each job's log tab.
+- Shortcut buttons to open defined config files in your default text editor.
 - Update gallery-dl without using the command line.
 
 # Installation
@@ -39,6 +44,8 @@ Download and unpack the zip file from the releases page. After doing so, edit th
 By default, the file paths will point relative to the script folder.
 The "Destination folder" field in the app branches off of the `dl_folder` path.
 
+See [config-help.md](docs/config-help.md) for more info on the config file format.
+
 ## Running the script
 Run the `run_windows.bat` or `run_linux-macos.sh` scripts to make it easier on desktop. Otherwise, run `batchGDL/main.py` in your terminal of choice.
 
@@ -59,8 +66,8 @@ If a gallery-dl update fixes an issue, you can update it from the Update tab in 
   - Append lists are used to add additional links to a subscription list; particularly to let you download everything from an account while ignoring date filters.
   - Each subscription has its own append list file so you can run multiple append jobs in parallel.
   - By default, append jobs will ignore items already in the archive file to avoid accidental downloads of duplicate media.
-  - If you want to also ignore the subscription's archive file, you can toggle the "Ignore Archive" switch.
-  - If you want to perform a one-off download of something specific, it's better to make a "Single" list and download using that instead.
+  - If you *also* want to ignore the subscription's archive file, you can toggle the "Ignore Archive" switch.
+  - If you want to perform a one-off download of something specific, it's better to make a new "Single" download job and use that instead.
 - How do I restore a list from the trash?
   - Deleted lists are stored in your `lists/trash` folder.
   1. Move the list back to the single or subscriptions folder. 

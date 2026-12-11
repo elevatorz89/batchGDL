@@ -10,7 +10,7 @@ archive/
 downloads/
 lists/
 logs/
-logfile_latest.txt
+src/logfile_latest.txt
 
 # old code & private notes
 _notes/

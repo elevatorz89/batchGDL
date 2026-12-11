@@ -1,11 +1,11 @@
 # Changelog
 
-## 0.3 - 2026/12/10
+## 0.3 - 2026/12/11
 The user interface gets a complete redesign, along with some changes to how append mode works.
 
 ### Update Instructions
 - If you already have a copy of batchGDL, ***delete the existing batchGDL folder*** before dropping in the version inside the zip. The structure of the code has changed since the last update. Skipping this step might cause unintended behavior or errors.
-- The readme has been updated. If you have a local copy, consider replacing it.
+- The readme.md and changelog.md files have been updated. If you have a local copy, consider replacing them.
 - Append list behavior has changed. If you still have a "#append.txt" file in your /lists folder, you should delete it. It doesn't affect the program's operation, but it'll prevent you from getting confused.
 - _**Do not replace the `batchGDL-config.json` or `gdl-config.json` files as it will destroy your settings!**_
 

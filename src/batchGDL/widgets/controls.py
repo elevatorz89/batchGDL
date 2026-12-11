@@ -61,6 +61,7 @@ class Controls(Widget):
         self.query_one(DownloadPane).set_selection(kind, name)
 
     def reload_from_config(self) -> None:
+        self.query_one(DownloadPane).reload_from_config()
         self.query_one(EditPane).reload_from_config()
         self.query_one(SettingsPane).reload_from_config()
 

@@ -113,6 +113,9 @@ class DownloadPane(Vertical):
                 )
     ############################ Selection ############################
 
+    def reload_from_config(self) -> None:
+        self.set_selection(self._kind, self._name, reset_options=False)
+
     def set_selection(self, kind: str | None, name: str | None, *, reset_options: bool = True) -> None:
         self._kind = kind
         self._name = name
